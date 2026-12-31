@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building Couras · Roland Chi</title>
+<meta name="description" content="How Roland Chi built Couras, from NYU projects to a purchasing decision in TradeCo. Follow one conversation and inspect the local test results.">
+<meta name="theme-color" content="#0c3036">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#152c36;--sea:#006a60;--edge:#d7e3df;--gray:#4d666e;--paper:#fff;--bg:#f3f6f5}
+body{margin:0;color:var(--ink);font:16px/1.56 -apple-system,BlinkMacSystemFont,Arial,sans-serif;background:var(--bg);-webkit-font-smoothing:antialiased}
+header{background:#0c3036;color:white}
+header div{max-width:1180px;margin:auto;display:flex;align-items:center;gap:14px;min-height:70px;padding:0 26px}
+header b{font-size:20px;letter-spacing:-.6px}header span{color:#b9ded6;font-size:14px}
+header small{margin-left:auto;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:#c3ded7;font-size:11px}
+main{max-width:1180px;margin:30px auto 60px;padding:0 26px;display:grid;grid-template-columns:205px minmax(0,1fr);gap:30px;align-items:start}
+nav{position:sticky;top:14px;max-height:calc(100vh - 36px);overflow-y:auto;color:var(--gray);padding-bottom:10px}
+nav h2{font:700 11px/1.4 Arial,sans-serif;letter-spacing:1.5px;text-transform:uppercase;margin:23px 12px 6px}
+nav h2:first-child{margin-top:9px}
+nav a{display:block;font-size:14px;padding:6px 12px;font-weight:500;color:#254049;border-radius:6px;text-decoration:none}
+nav a[aria-current]{background:#d6ebe5;color:#005347;font-weight:bold}
+nav a:hover{background:#e2ede9}
+#overview p:nth-of-type(2){margin:24px 0 0;background:#103c40;color:white;padding:20px 23px 9px;border-radius:9px 9px 0 0;font-size:20px;line-height:1.3;letter-spacing:-.4px}
+#overview p:nth-of-type(3){margin:0 0 24px;background:#103c40;color:#e2efed;padding:0 23px 21px;border-radius:0 0 9px 9px}
+#overview p:nth-of-type(3) strong{color:#8cf1ce}
+#tests .overflow:first-of-type td:nth-child(2){color:var(--sea);font-weight:700}
+@media(max-width:600px){#overview p:nth-of-type(2){padding:16px 16px 8px;font-size:18px}#overview p:nth-of-type(3){padding:0 16px 16px}}
+
+section{min-width:0}article{border-radius:12px;background:white;border:1px solid var(--edge);padding:30px clamp(20px,3.6vw,55px) 35px;outline:none;overflow-wrap:break-word}
+.path{font:13px/1.5 ui-monospace,monospace;color:var(--gray);border-bottom:1px solid var(--edge);padding-bottom:17px;margin-bottom:24px;overflow-wrap:anywhere}
+h1{font-size:clamp(28px,3.2vw,40px);line-height:1.15;letter-spacing:-1.4px;margin:.5em 0}
+h2{font-size:24px;line-height:1.2;letter-spacing:-.7px;margin:1.5em 0 .6em}
+p{margin:1em 0}a{color:var(--sea);text-underline-offset:3px}
+ol{padding-left:23px}li{margin:10px 0}
+blockquote{color:#264d49;border-left:3px solid #108074;padding-left:20px;margin:10px 0}
+.overflow{overflow-x:auto;max-width:100%;margin:20px 0;border:1px solid var(--edge);border-radius:7px}
+table{border-collapse:collapse;text-align:left;width:100%;font-size:15px;font-variant-numeric:tabular-nums;line-height:1.45}
+th,td{padding:11px 15px;vertical-align:top}
+th{background:#e8f1ee;color:#274e4e;font-weight:600}
+td{border-top:1px solid var(--edge)}
+tr:nth-child(even){background:#f8faf9}
+.gain{color:#006d52}.loss{color:#a93a1f}
+.observations{font:13px/1.5 ui-monospace,monospace}
+.observations td{white-space:nowrap}
+pre{font-size:13px;line-height:1.6;max-width:100%;overflow-x:auto;border-radius:8px;padding:14px;background:#f4f7f6}
+footer{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--gray);font-size:13px;margin:20px 0}
+#mobile{display:none}
+@media(max-width:820px){header div{padding:0 16px;min-height:56px;gap:8px}header b{font-size:18px}header span{display:none}header small{font-size:10px;letter-spacing:.8px}main{display:block;margin:14px auto;padding:0 12px}nav{display:none}#mobile{display:block;width:100%;font:inherit;color:var(--ink);border:1px solid var(--edge);background:#fff;padding:10px 14px;border-radius:7px;margin-bottom:12px}article{padding:18px 16px 14px;font-size:15px}.path{font-size:11px;padding-bottom:13px;margin-bottom:18px}h1{font-size:28px;letter-spacing:-1px}h2{font-size:22px}td,th{padding:9px 7px;font-size:13px}.observations td{font-size:12px}.overflow{margin:15px 0}}
+header small a{color:#c3ded7;text-decoration:none}header small a:hover,.path a:hover{text-decoration:underline}.path a{color:inherit;text-decoration:none}
+#overview p:nth-of-type(4){display:flex;gap:8px;flex-wrap:wrap;line-height:1.4;font-size:0}
+#overview p:nth-of-type(4) a{font-size:14px;font-weight:600;border:1px solid #b0ccc4;color:#056354;border-radius:6px;padding:10px 13px;text-decoration:none}
+#overview p:nth-of-type(4) a:first-child{background:#006a60;color:white;border-color:#006a60}
+#overview p:nth-of-type(4) a:hover{background:#0c3036;color:white;border-color:#0c3036}
+@media(max-width:600px){#overview p:nth-of-type(4){display:grid;grid-template-columns:1fr;text-align:center}#overview p:nth-of-type(4) a{display:block}}
+@media print {nav,header,#mobile,footer{display:none}main{display:block;margin:0;padding:0}article{border:none;padding:0}tr{break-inside:avoid}}
+pre { line-height: 125%; }
+td.linenos .normal { color: #666666; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: #666666; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.python .hll { background-color: #ffffcc }
+.python { background: #f0f0f0; }
+.python .c { color: #60A0B0; font-style: italic } /* Comment */
+.python .err { border: 1px solid #F00 } /* Error */
+.python .k { color: #007020; font-weight: bold } /* Keyword */
+.python .o { color: #666 } /* Operator */
+.python .ch { color: #60A0B0; font-style: italic } /* Comment.Hashbang */
+.python .cm { color: #60A0B0; font-style: italic } /* Comment.Multiline */
+.python .cp { color: #007020 } /* Comment.Preproc */
+.python .cpf { color: #60A0B0; font-style: italic } /* Comment.PreprocFile */
+.python .c1 { color: #60A0B0; font-style: italic } /* Comment.Single */
+.python .cs { color: #60A0B0; background-color: #FFF0F0 } /* Comment.Special */
+.python .gd { color: #A00000 } /* Generic.Deleted */
+.python .ge { font-style: italic } /* Generic.Emph */
+.python .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.python .gr { color: #F00 } /* Generic.Error */
+.python .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.python .gi { color: #00A000 } /* Generic.Inserted */
+.python .go { color: #888 } /* Generic.Output */
+.python .gp { color: #C65D09; font-weight: bold } /* Generic.Prompt */
+.python .gs { font-weight: bold } /* Generic.Strong */
+.python .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.python .gt { color: #04D } /* Generic.Traceback */
+.python .kc { color: #007020; font-weight: bold } /* Keyword.Constant */
+.python .kd { color: #007020; font-weight: bold } /* Keyword.Declaration */
+.python .kn { color: #007020; font-weight: bold } /* Keyword.Namespace */
+.python .kp { color: #007020 } /* Keyword.Pseudo */
+.python .kr { color: #007020; font-weight: bold } /* Keyword.Reserved */
+.python .kt { color: #902000 } /* Keyword.Type */
+.python .m { color: #40A070 } /* Literal.Number */
+.python .s { color: #4070A0 } /* Literal.String */
+.python .na { color: #4070A0 } /* Name.Attribute */
+.python .nb { color: #007020 } /* Name.Builtin */
+.python .nc { color: #0E84B5; font-weight: bold } /* Name.Class */
+.python .no { color: #60ADD5 } /* Name.Constant */
+.python .nd { color: #555; font-weight: bold } /* Name.Decorator */
+.python .ni { color: #D55537; font-weight: bold } /* Name.Entity */
+.python .ne { color: #007020 } /* Name.Exception */
+.python .nf { color: #06287E } /* Name.Function */
+.python .nl { color: #002070; font-weight: bold } /* Name.Label */
+.python .nn { color: #0E84B5; font-weight: bold } /* Name.Namespace */
+.python .nt { color: #062873; font-weight: bold } /* Name.Tag */
+.python .nv { color: #BB60D5 } /* Name.Variable */
+.python .ow { color: #007020; font-weight: bold } /* Operator.Word */
+.python .w { color: #BBB } /* Text.Whitespace */
+.python .mb { color: #40A070 } /* Literal.Number.Bin */
+.python .mf { color: #40A070 } /* Literal.Number.Float */
+.python .mh { color: #40A070 } /* Literal.Number.Hex */
+.python .mi { color: #40A070 } /* Literal.Number.Integer */
+.python .mo { color: #40A070 } /* Literal.Number.Oct */
+.python .sa { color: #4070A0 } /* Literal.String.Affix */
+.python .sb { color: #4070A0 } /* Literal.String.Backtick */
+.python .sc { color: #4070A0 } /* Literal.String.Char */
+.python .dl { color: #4070A0 } /* Literal.String.Delimiter */
+.python .sd { color: #4070A0; font-style: italic } /* Literal.String.Doc */
+.python .s2 { color: #4070A0 } /* Literal.String.Double */
+.python .se { color: #4070A0; font-weight: bold } /* Literal.String.Escape */
+.python .sh { color: #4070A0 } /* Literal.String.Heredoc */
+.python .si { color: #70A0D0; font-style: italic } /* Literal.String.Interpol */
+.python .sx { color: #C65D09 } /* Literal.String.Other */
+.python .sr { color: #235388 } /* Literal.String.Regex */
+.python .s1 { color: #4070A0 } /* Literal.String.Single */
+.python .ss { color: #517918 } /* Literal.String.Symbol */
+.python .bp { color: #007020 } /* Name.Builtin.Pseudo */
+.python .fm { color: #06287E } /* Name.Function.Magic */
+.python .vc { color: #BB60D5 } /* Name.Variable.Class */
+.python .vg { color: #BB60D5 } /* Name.Variable.Global */
+.python .vi { color: #BB60D5 } /* Name.Variable.Instance */
+.python .vm { color: #BB60D5 } /* Name.Variable.Magic */
+.python .il { color: #40A070 } /* Literal.Number.Integer.Long */
+</style></head><body><header><div><b>Couras</b><span> / &nbsp; Roland Chi</span><small><a href="https://github.com/rchi79/couras-portfolio">View on GitHub ↗︎</a></small></div></header>
+<main><nav aria-label="Portfolio"><h2>Couras</h2><a href="#overview">Overview</a><a href="#tradeco">TradeCo walkthrough</a><a href="#phone">Phone and desktop</a><a href="#tests">Preview checks</a><a href="#build-history">Build history</a><a href="#sample-order">Sample order</a><a href="#order-correction">Order correction</a><h2>School and side projects</h2><a href="#vera">Vera capstone</a><a href="#speech-and-vision">Speech and vision</a><a href="#supply-chain">Supply chain custody</a><a href="#model-identification">Model identification</a><a href="#retrieval">Retrieval study</a><h2>Data and code</h2><a href="#evidence">Evidence guide</a><a href="#calculation">Calculation code</a><a href="#test-counts">Preview test counts</a><a href="#requests">Request checks</a><a href="#history">History window</a><a href="#desktop">Desktop timings</a><a href="#processing">Queue bypass</a><a href="#search-results">Search results</a></nav><section><select id="mobile" aria-label="Choose a page"><option value="#overview">Overview</option><option value="#tradeco">TradeCo walkthrough</option><option value="#phone">Phone and desktop</option><option value="#tests">Preview checks</option><option value="#build-history">Build history</option><option value="#sample-order">Sample order</option><option value="#order-correction">Order correction</option><option value="#vera">Vera capstone</option><option value="#speech-and-vision">Speech and vision</option><option value="#supply-chain">Supply chain custody</option><option value="#model-identification">Model identification</option><option value="#retrieval">Retrieval study</option><option value="#evidence">Evidence guide</option><option value="#calculation">Calculation code</option><option value="#test-counts">Preview test counts</option><option value="#requests">Request checks</option><option value="#history">History window</option><option value="#desktop">Desktop timings</option><option value="#processing">Queue bypass</option><option value="#search-results">Search results</option></select><article id="overview" tabindex="-1"><div class="path"><a href="https://github.com/rchi79/couras-portfolio/blob/main/README.md">couras-portfolio &nbsp; / &nbsp; README.md</a></div><h1>Roland Chi · Building Couras</h1>
+<p>I’m the founder of Couras Labs. I build AI agents to help business owners turn research into decisions and coordinate the people who carry them out. After five years as a vice president in U.S. grocery retail, I wanted to test Couras on a buying decision I know well.</p>
+<p><strong>How many tins of European sardines should TradeCo import into Korea?</strong></p>
+<p>In one demo snapshot, six YouTube videos had <strong>239,672 cumulative views</strong>. The storefront showed <strong>zero paid commitments</strong>. I’d hold the inventory order and test demand first.</p>
+<p><a href="#tradeco">Follow the TradeCo walkthrough</a><a href="#tests">Inspect the test results</a><a href="#build-history">Trace the build history</a></p>
+<h2>One conversation with Phoebe</h2>
+<div class="overflow"><table>
+<thead>
+<tr class="header">
+<th>I ask Phoebe to…</th>
+<th>What I check in Couras</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Show me the evidence</td>
+<td>MarketIQ shows the sources and dates. TradeCo separates video views from signups, unpaid interest and paid demand.</td>
+</tr>
+<tr class="even">
+<td>Design a test</td>
+<td>MarketingIQ drafts a Korean campaign for two recipes. Ten unique waitlist signups in seven days is the proposed goal.</td>
+</tr>
+<tr class="odd">
+<td>Prepare a task</td>
+<td>The Chief of Staff carries the recipes, channels and goal into a draft I can review.</td>
+</tr>
+<tr class="even">
+<td>Revisit the purchase</td>
+<td>After a fresh sign-in, I ask SupplyIQ to recall the plan and check the latest demand before recommending a quantity.</td>
+</tr>
+</tbody>
+</table></div>
+<h2>How I built it</h2>
+<p>Over nine months in 2026, I worked on machine learning and AI at NYU and explored how agents could help run a trading business. TradeCo gave me a reason to bring three internal tools together. Phoebe handles the conversation, MentorSI provides coaching and OmbudsmanSI helps people find support. <strong>The current MVP began in October 2026.</strong> I use Codex to implement and test changes, then review the work in GitHub.</p>
+<p>The December 31 build supports pairing <strong>Phoebe Test on iPhone</strong> with the web workspace so the desktop can follow the conversation. In local testing, <strong>109 backend tests and 31 web tests passed</strong>. A separate seven-message walkthrough used simulated phone input and scripted model replies. After a fresh sign-in, the purchasing assistant received both recipe ideas, the campaign goal and the paid order count.</p>
+<p><a href="#phone">Phone and desktop integration</a> · <a href="#order-correction">What happens when a buyer corrects an order?</a> · <a href="#calculation">Sample Python calculation</a></p>
+<h2>School and independent projects</h2>
+<div class="overflow"><table>
+<thead>
+<tr class="header">
+<th>Project</th>
+<th>What carried forward</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="#vera">Vera · NYU capstone</a></td>
+<td>The challenge of helping a traveler find trustworthy information across languages informed OmbudsmanSI.</td>
+</tr>
+<tr class="even">
+<td><a href="#speech-and-vision">Foreign Whispers and stereo imaging · NYU</a></td>
+<td>Working with speech and images taught me to test what a device actually captured.</td>
+</tr>
+<tr class="odd">
+<td><a href="#supply-chain">Supply chain custody · NYU team project</a></td>
+<td>Check the evidence and authority behind a handoff.</td>
+</tr>
+<tr class="even">
+<td><a href="#model-identification">LLM provenance · NYU Big Data</a></td>
+<td>Measure how well a result holds up on different examples.</td>
+</tr>
+<tr class="odd">
+<td><a href="#retrieval">Independent retrieval study</a></td>
+<td>Test when the assistant should say it lacks evidence.</td>
+</tr>
+</tbody>
+</table></div>
+<p>These projects have separate authorship and results. This portfolio includes selected examples and measurements. I keep Couras source code, conversations and academic submissions private.</p>
+<p><a href="#evidence">Reproduce the calculations</a> · <a target="_blank" rel="noopener" href="https://www.linkedin.com/in/rolandhchi/">LinkedIn</a></p>
+</article><article id="tradeco" tabindex="-1" hidden><div class="path"><a href="https://github.com/rchi79/couras-portfolio/blob/main/couras/tradeco.md">couras-portfolio &nbsp; / &nbsp; couras/tradeco.md</a></div><h1>From a market signal to a buying decision</h1>
+<p><a href="#overview">Portfolio</a> · <a href="#tests">Test evidence</a> · <a href="#build-history">Build history</a></p>
+<p><strong>TradeCo · Canned sardines for Korea · December 31, 2026</strong></p>
+<p>Couras is the software. TradeCo is the trading use case. Phoebe is the assistant I talk to while moving between the four sections of the web preview. The <a href="#phone">linked iPhone</a> and the web workspace are two ways to take part in the conversation.</p>
+<h2>1. Start with the decision</h2>
+<p>In <strong>Workspace</strong>, I ask what the Chief of Staff has on record for TradeCo. The first thing I check is the company shown on screen. An empty task list is useful information. It tells me I may need to propose a next step.</p>
+<h2>2. Check what people actually did</h2>
+<p>In <strong>Research &amp; Assets</strong>, I look at the dates and coverage of a sample of six videos. In <strong>Commerce</strong>, I compare their cumulative views with the storefront records.</p>
+<div class="overflow"><table>
+<thead>
+<tr class="header">
+<th>Signal</th>
+<th>What it tells me</th>
+<th>What I would do</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Video view</td>
+<td>Someone saw the content. A viewer may watch more than once.</td>
+<td>Choose a recipe to test.</td>
+</tr>
+<tr class="even">
+<td>Waitlist signup</td>
+<td>Someone asked to hear more.</td>
+<td>Check unique signups and the source of each one.</td>
+</tr>
+<tr class="odd">
+<td>Unpaid subscription request</td>
+<td>Someone expressed interest in a quantity and frequency.</td>
+<td>Use it as an assumption in a scenario.</td>
+</tr>
+<tr class="even">
+<td>Paid commitment</td>
+<td>A customer committed money.</td>
+<td>Check quantity, stock on hand and supplier terms.</td>
+</tr>
+</tbody>
+</table></div>
+<p>In the recorded example, six videos had <strong>239,672 cumulative views</strong>. The demo storefront had <strong>zero delivery requests, zero cans requested and zero paid commitments</strong>. Those figures come from one snapshot and can change. My decision would be to test demand before purchasing inventory.</p>
+<h2>3. Draft a market test</h2>
+<p>I ask MarketingIQ for a Korean campaign testing two recipes on Instagram and YouTube. I propose a goal of <strong>ten unique waitlist signups in seven days</strong>. I check the draft for a clear request to join the list. The campaign stays private.</p>
+<h2>4. Carry the brief into a task</h2>
+<p>I ask the Chief of Staff to turn the campaign into a task. In <strong>Shared Intelligence</strong>, I check that both recipes, both channels, the goal and the time window carried over. A person decides whether to save the proposal. Assignment and publication are separate decisions.</p>
+<h2>5. Return to purchasing</h2>
+<p>The documented walkthrough ends with a new sign-in. I ask SupplyIQ which recipes and target we discussed and how many cans to commit to. I compare the response with the campaign and current demand. The buyer retains the decision. The walkthrough sends no supplier order.</p>
+<p><a href="#tests">Scope of the checks</a> · <a href="#sample-order">A separate example of order economics</a></p>
+</article><article id="phone" tabindex="-1" hidden><div class="path"><a href="https://github.com/rchi79/couras-portfolio/blob/main/couras/phone.md">couras-portfolio &nbsp; / &nbsp; couras/phone.md</a></div><h1>Ask on the phone, follow on desktop</h1>
+<p><a href="#overview">Overview</a> · <a href="#tradeco">TradeCo walkthrough</a> · <a href="#tests">Test evidence</a></p>
+<p>The December 31 build supports pairing the Phoebe Test iPhone app with the review workspace. The goal is to talk to Phoebe on the phone while following the relevant record on a larger screen. The local checks used a simulated phone. A physical device and the live deployment still need separate verification.</p>
+<h2>Two example questions and the expected behavior</h2>
+<div class="overflow"><table>
+<thead>
+<tr class="header">
+<th>Ask Phoebe</th>
+<th>Check on the desktop</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>“Show TradeCo demand.”</td>
+<td>Commerce opens the TradeCo view. Compare unpaid interest and paid commitments.</td>
+</tr>
+<tr class="even">
+<td>“What does market intelligence say about sardines in Korea?”</td>
+<td>Research &amp; Assets opens market intelligence. Check the source dates and coverage.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The iPhone handles the conversation. Mentra Live glasses can serve as the audio device. A signed-in desktop follows the activity when automatic following is enabled and the user is free to move between views. If someone is editing a record, the interface can offer a switch instead of interrupting their work.</p>
+<h2>What a reviewer should know</h2>
+<p>This is a shared demonstration workspace. Use fictional information. A newly paired phone replaces the previous demo phone. Signing out of the browser ends that browser session. Disconnecting the linked phone is a separate action.</p>
+<p>The browser’s glasses indicator reflects the audio output route reported by the phone. It cannot establish which microphone captured speech or whether someone heard the reply. Those checks require physical devices.</p>
+<h2>What was checked locally</h2>
+<p>An automated test exercised pairing, expiration, limits on phone access and disconnection with simulated clients. A separate walkthrough used two simulated phone requests in the middle of a web conversation. The desktop received events for the same replies. The final purchasing question ran after a new browser sign-in.</p>
+<p><a href="#tests">See the seven-message sequence and the limits of the test</a></p>
+</article><article id="tests" tabindex="-1" hidden><div class="path"><a href="https://github.com/rchi79/couras-portfolio/blob/main/evidence/preview.md">couras-portfolio &nbsp; / &nbsp; evidence/preview.md</a></div><h1>What the TradeCo checks establish</h1>
+<p><a href="#overview">Overview</a> · <a href="#tradeco">TradeCo walkthrough</a> · <a href="#phone">Phone integration</a></p>
+<p><strong>December 31, 2026 · Integration build 1cc9fade · Local tests</strong></p>
+<div class="overflow"><table>
+<thead>
+<tr class="header">
+<th>Check</th>
+<th style="text-align: right;">Result</th>
+<th>Scope</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Selected backend tests</td>
+<td style="text-align: right;">109 passed</td>
+<td>Eight test files covering operations, commerce, market intelligence, recall, staff workflows and phone access</td>
+</tr>
+<tr class="even">
+<td>Web unit tests</td>
+<td style="text-align: right;">31 passed</td>
+<td>Navigation, connections, location, map behavior and available actions</td>
+</tr>
+<tr class="odd">
+<td>Walkthrough destinations</td>
+<td style="text-align: right;">7 of 7</td>
+<td>Seven messages in one scenario with a simulated phone and fixed model replies</td>
+</tr>
+</tbody>
+</table></div>
+<p>The walkthrough was an additional check. Its seven messages are part of a single conversation. <a href="#test-counts">See the test counts by area</a>.</p>
+<h2>From one device to another</h2>
+<p>The test started with a fresh local database and a sample product. It signed into the demo through a test client, paired a simulated phone and alternated between the two interfaces. The phone requests used voice-channel transcripts.</p>
+<div class="overflow"><table>
+<thead>
+<tr class="header">
+<th>Input, summarized</th>
+<th>Client</th>
+<th>Destination observed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Ask for the TradeCo update</td>
+<td>Web</td>
+<td>Chief of Staff with TradeCo selected</td>
+</tr>
+<tr class="even">
+<td>Inspect Korean market signals</td>
+<td>Phone</td>
+<td>Market intelligence</td>
+</tr>
+<tr class="odd">
+<td>Compare views with actual demand</td>
+<td>Phone</td>
+<td>TradeCo in Commerce</td>
+</tr>
+<tr class="even">
+<td>Draft a two-recipe campaign</td>
+<td>Web</td>
+<td>MarketingIQ</td>
+</tr>
+<tr class="odd">
+<td>Prepare a task for review</td>
+<td>Web</td>
+<td>Team &amp; training in Shared Intelligence</td>
+</tr>
+<tr class="even">
+<td>Remember the test goal</td>
+<td>Web</td>
+<td>TradeCo in Commerce</td>
+</tr>
+<tr class="odd">
+<td>After signing out and back in, ask about the plan and the purchase</td>
+<td>New web session</td>
+<td>SupplyIQ</td>
+</tr>
+</tbody>
+</table></div>
+<p>The campaign draft was available for review. Preparing a task left the assigned task list unchanged. Both recipe ideas, the proposed target and the zero paid quantity appeared in the input for the purchasing question. Disconnecting the phone cleared its connected status.</p>
+<p>A separate Chromium check passed the seven events from the API exercise through the web application’s navigation functions. It used a local substitute for the Next.js router. All seven resolved to the expected tools.</p>
+<h2>Limits</h2>
+<p>The tests used SQLite, simulated devices and scripted model output. They checked the application’s behavior and the context supplied to the model. They did not establish live response quality, the currently deployed version, physical microphone selection, audible playback or performance over a real network.</p>
+<p>The earlier <a href="#order-correction">order correction measurements</a> came from a separate experiment. Commercial demand still requires a customer trial.</p>
+</article><article id="build-history" tabindex="-1" hidden><div class="path"><a href="https://github.com/rchi79/couras-portfolio/blob/main/couras/build.md">couras-portfolio &nbsp; / &nbsp; couras/build.md</a></div><h1>How Couras came together</h1>
+<p><a href="#overview">Overview</a> · <a href="#tradeco">TradeCo walkthrough</a> · <a href="#tests">Test evidence</a></p>
+<h2>Before the current build</h2>
+<p>In December 2025 my NYU Tandon Management of Technology capstone team designed <a href="#vera">Vera</a>, an AI travel companion. That work influenced OmbudsmanSI. During 2026, I worked on speech, machine learning, supply chains and model evaluation at NYU. I was also developing the idea of operating a trading business with AI agents.</p>
+<p>Three internal tools addressed different parts of the problem. Phoebe gives me one conversation. MentorSI helps turn experience into guidance. OmbudsmanSI helps organize a problem and identify who can help resolve it. TradeCo gave me a way to test those ideas together on one business decision.</p>
+<p>The nine months of work in 2026 include research and prototypes. I started the current MVP in October. The first GitHub import already contained working software. The milestones below follow the original product history, which is kept separately from this portfolio.</p>
+<h2>Product milestones in 2026</h2>
+<div class="overflow"><table>
+<thead>
+<tr class="header">
+<th>Date in Seoul</th>
+<th>What changed</th>
+<th>What the operator can do</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Oct 21</td>
+<td>Couras World, the SwiftUI iPhone client, API, workers, voice controls and field visits</td>
+<td>Bring an observation from the field into a workspace where someone can review the source.</td>
+</tr>
+<tr class="even">
+<td>Oct 22</td>
+<td>MarketIQ feeds and shared navigation</td>
+<td>Follow a market observation back to its supporting records.</td>
+</tr>
+<tr class="odd">
+<td>Dec 29</td>
+<td>Connected operations, native capture and intelligence providers</td>
+<td>Carry source evidence into research and operating decisions.</td>
+</tr>
+<tr class="even">
+<td>Dec 29</td>
+<td>RetailIQ prelaunch storefront and MarketingIQ</td>
+<td>Distinguish an expression of interest from a paid commitment.</td>
+</tr>
+<tr class="odd">
+<td>Dec 31</td>
+<td>Couras and Phoebe across Workspace, Shared Intelligence, Commerce and Research &amp; Assets</td>
+<td>Move from a research question to a campaign draft, a proposed task and a purchasing review.</td>
+</tr>
+<tr class="even">
+<td>Dec 31</td>
+<td>Support for pairing Phoebe Test with the demo</td>
+<td>Link an iPhone to the shared demo, follow a conversation on desktop and revoke the phone’s access.</td>
+</tr>
+</tbody>
+</table></div>
+<h2>How I use AI to build and operate Couras</h2>
+<p>I use Codex to build features and integrations, including the Mentra Live connection. I check changes against specific tasks. For example, if a task draft drops the campaign target, I can inspect what the next agent actually received.</p>
+<p>The product uses a Next.js and TypeScript web client, a SwiftUI iPhone app and a Python API built with FastAPI. The preview is configured for Vercel and Supabase. The code includes integrations for OpenAI, Claude and OpenRouter. The model that handles a request depends on configuration. I also use Claude for research and AI tools to organize market evidence into questions I can act on.</p>
+<p>A separate <a href="#order-correction">order correction experiment</a> examines conversation history. The <a href="#sample-order">sample order calculation</a> shows why a buyer needs to see the costs behind an AI recommendation.</p>
+<h2>What I want to validate</h2>
+<p>I plan to compare staff time and purchasing costs for the same quotes and orders with and without Couras in a paid pilot. I also want to test how Couras can help Korean producers evaluate offers from U.S. distributors.</p>
+</article><article id="sample-order" tabindex="-1" hidden><div class="path"><a href="https://github.com/rchi79/couras-portfolio/blob/main/couras/order.md">couras-portfolio &nbsp; / &nbsp; couras/order.md</a></div><h1>Should we take the order?</h1>
+<p><a href="#overview">Portfolio</a> · <a href="#build-history">Development history</a> · <a href="#calculation">Calculation code</a></p>
+<p>A fictional supplier quotes 100 packs of roasted seaweed snacks at $10 per pack. Each pack contains ten units. The buyer expects to sell 950 of the 1,000 units purchased. All amounts are in U.S. dollars.</p>
+<div class="overflow"><table>
+<thead>
+<tr class="header">
+<th>Order economics</th>
+<th style="text-align: right;">Initial quote</th>
+<th style="text-align: right;">Revised terms</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Saleable units</td>
+<td style="text-align: right;">950</td>
+<td style="text-align: right;">950</td>
+</tr>
+<tr class="even">
+<td>Price the distributor pays per unit</td>
+<td style="text-align: right;">$3.00</td>
+<td style="text-align: right;">$1.20</td>
+</tr>
+<tr class="odd">
+<td>Revenue</td>
+<td style="text-align: right;">$2,850</td>
+<td style="text-align: right;">$1,140</td>
+</tr>
+<tr class="even">
+<td>Goods</td>
+<td style="text-align: right;">$1,000</td>
+<td style="text-align: right;">$1,000</td>
+</tr>
+<tr class="odd">
+<td>Freight</td>
+<td style="text-align: right;">$200</td>
+<td style="text-align: right;">$400</td>
+</tr>
+<tr class="even">
+<td>Duty</td>
+<td style="text-align: right;">$100</td>
+<td style="text-align: right;">$100</td>
+</tr>
+<tr class="odd">
+<td>Selling costs</td>
+<td style="text-align: right;">$190</td>
+<td style="text-align: right;">$190</td>
+</tr>
+<tr class="even">
+<td>Total costs shown</td>
+<td style="text-align: right;">$1,490</td>
+<td style="text-align: right;">$1,690</td>
+</tr>
+<tr class="odd">
+<td><strong>Contribution before overhead</strong></td>
+<td style="text-align: right;"><strong class="gain">+$1,360</strong></td>
+<td style="text-align: right;"><strong class="loss">−$550</strong></td>
+</tr>
+<tr class="even">
+<td>Minimum buyer price in whole cents</td>
+<td style="text-align: right;">$1.57</td>
+<td style="text-align: right;">$1.78</td>
+</tr>
+</tbody>
+</table></div>
+<p>The lower buyer price costs $1,710 in revenue. Freight rises by $200. Together those changes remove $1,910 from the original contribution. The calculation holds duty and selling costs constant. It excludes overhead and assumes all 950 saleable units sell.</p>
+<h2>What the buyer does next</h2>
+<ol type="1">
+<li><p>Inspect the inputs. The distributor’s offer is the price received by the seller. The shopper’s shelf price is a different number.</p></li>
+<li><p>Review an editable message to the producer.</p>
+<blockquote>
+<p>How much shelf life will remain when the shipment reaches the buyer? Could you quote freight separately for this quantity and for a larger shipment?</p>
+</blockquote></li>
+<li><p>Record <strong>Hold</strong> with the reason. At $400 freight, the offer is below the $1.78 minimum. Revisit the decision when price, freight and shelf life are confirmed.</p></li>
+</ol>
+<p>No message was sent and no order was placed in this example. The <a href="#evidence">standalone calculation</a> uses the assumptions above so anyone can check the arithmetic.</p>
+</article><article id="order-correction" tabindex="-1" hidden><div class="path"><a href="https://github.com/rchi79/couras-portfolio/blob/main/couras/engineering.md">couras-portfolio &nbsp; / &nbsp; couras/engineering.md</a></div><h1>When the buyer changes 20 boxes to 24</h1>
+<p><a href="#overview">Portfolio</a> · <a href="#evidence">Measurements and code</a></p>
+<p>This separate development experiment used an earlier version of the conversation service. Its timings and retrieval scores do not describe the <a href="#tradeco">TradeCo preview</a>.</p>
+<p>In a synthetic conversation, a buyer ordered 20 boxes of mandarins, then corrected the quantity to 24. Four unrelated exchanges followed. The next two questions asked for the current order and the original and corrected quantities.</p>
+<p>Both messages survived in storage. The issue was which messages went into the model request. I checked that request before inference, with model output replaced by a fixed reply.</p>
+<h2>What changed</h2>
+<p>In the original test, the first follow-up received turns 6, 5, 4 and 3. The order was in turn 1 and its correction in turn 2. The local patch selected completed turns within the active workspace, user and conversation, kept up to 16 and restored chronological order. The first follow-up then received turns 1 through 6.</p>
+<div class="overflow"><table>
+<thead>
+<tr class="header">
+<th>Both messages in the request</th>
+<th style="text-align: right;">Original</th>
+<th style="text-align: right;">Local patch</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Typed text</td>
+<td style="text-align: right;">0/2</td>
+<td style="text-align: right;">2/2</td>
+</tr>
+<tr class="even">
+<td>Simulated phone transcript</td>
+<td style="text-align: right;">0/2</td>
+<td style="text-align: right;">2/2</td>
+</tr>
+<tr class="odd">
+<td>Alternating inputs</td>
+<td style="text-align: right;">0/2</td>
+<td style="text-align: right;">2/2</td>
+</tr>
+<tr class="even">
+<td><strong>Total</strong></td>
+<td style="text-align: right;"><strong>0/6</strong></td>
+<td style="text-align: right;"><strong>6/6</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>These are six checks on <strong>one synthetic order</strong>. They measure what reached the model. Answer correctness, speech recognition, fresh-chat recall and live device performance remain open questions.</p>
+<p>In a separate test of the history window, the patch retained both messages through 14 unrelated turns. At 15, only the correction remained. At 16, neither was present. The database still held both. My next step would be to store confirmed quantities as order fields, keep the record of what changed and ask for confirmation if two instructions conflict.</p>
+<p><a href="#requests">Six checks per build</a> · <a href="#history">History window results</a></p>
+<h2>What the user waited for</h2>
+<p>The local patch also changed how frequently the worker looked for jobs and the browser checked for results. The desktop test measured from a click to a new answer appearing in the page plus two animation frames.</p>
+<div class="overflow"><table>
+<thead>
+<tr class="header">
+<th>Time in milliseconds</th>
+<th style="text-align: right;">Original</th>
+<th style="text-align: right;">Local patch</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Median of 32 turns per build</td>
+<td style="text-align: right;">1,538</td>
+<td style="text-align: right;">323</td>
+</tr>
+<tr class="even">
+<td>95th percentile</td>
+<td style="text-align: right;">2,308</td>
+<td style="text-align: right;">1,133</td>
+</tr>
+</tbody>
+</table></div>
+<p>The browser, API and worker ran locally with predetermined answers. The timings exclude live model generation and production network delays. In a different test that bypassed the queue, median processing time rose from 55 to 73 ms. The improvement was concentrated in the waiting time.</p>
+<p><a href="#desktop">Desktop observations</a> · <a href="#evidence">Recalculate the results</a></p>
+<p>The December 31 measurements cover a local experimental patch. Deployment and performance with paying customers have yet to be established.</p>
+</article><article id="vera" tabindex="-1" hidden><div class="path"><a href="https://github.com/rchi79/couras-portfolio/blob/main/projects/vera.md">couras-portfolio &nbsp; / &nbsp; projects/vera.md</a></div><h1>Vera · Helping travelers find the right support</h1>
+<p><a href="#overview">Overview</a> · NYU Tandon · MS in Management of Technology · December 2025</p>
+<p>My capstone team designed Vera as a travel companion for people dealing with unfamiliar places and languages. We brought together travel safety, translation and verification. My responsibilities included the conversational interface and how the assistant should use trip information and local alerts.</p>
+<p>A traveler may be able to translate a message and still have no idea who sent it, whether a warning applies to the current trip or which local organization can help. That was the problem I wanted to carry forward.</p>
+<h2>From Vera to OmbudsmanSI</h2>
+<p>Vera influenced the design of OmbudsmanSI. For a person facing an unfamiliar process, I want the assistant to organize what happened, identify a source that can verify a claim and help prepare the next question for the right person.</p>
+<p>Vera was a team capstone that preceded the current Couras build. This is the origin of a design idea. The capstone work and Couras have separate development histories.</p>
+<p><a href="#build-history">Continue to the 2026 build history</a></p>
+</article><article id="speech-and-vision" tabindex="-1" hidden><div class="path"><a href="https://github.com/rchi79/couras-portfolio/blob/main/projects/speech-vision.md">couras-portfolio &nbsp; / &nbsp; projects/speech-vision.md</a></div><h1>Two NYU projects on speech and vision</h1>
+<p><a href="#overview">Overview</a> · NYU Tandon · 2026</p>
+<h2>Spring · Foreign Whispers</h2>
+<p>For my Introduction to AI final project, I adapted the <a target="_blank" rel="noopener" href="https://github.com/aegean-ai/foreign-whispers">Foreign Whispers dubbing application</a> for a Google Colab GPU runtime. My notebook connected Whisper speech recognition, Chatterbox multilingual speech synthesis, a FastAPI service and a Next.js interface. The project credited the original application. My work focused on getting its components running together in a different environment.</p>
+<p>For Phoebe, this distinction matters. A successful text response can tell me the conversation service worked. To verify voice on glasses, I still need to test microphone selection, transcription, response timing and playback separately.</p>
+<h2>Fall · Stereo imaging</h2>
+<p>In Computer Vision, I matched image features across three stereo pairs and estimated relative depth from their horizontal displacement. The report recorded 944 accepted matches. That count tells me how many points passed the matching checks. Ground-truth depth accuracy was not established.</p>
+<p>Both projects raised a practical question for Couras. When a field observation appears in the workspace, what can the operator actually infer from it? The projects are coursework, and their results are separate from any claim about the accuracy of wearable capture.</p>
+<p><a href="#phone">Read the phone integration notes</a></p>
+</article><article id="supply-chain" tabindex="-1" hidden><div class="path"><a href="https://github.com/rchi79/couras-portfolio/blob/main/projects/provenance.md">couras-portfolio &nbsp; / &nbsp; projects/provenance.md</a></div><h1>Who can move a shipment forward?</h1>
+<p><a href="#overview">Portfolio</a> · NYU Tandon · Applied Blockchain Technology · July 2026</p>
+<p>For a team project, we took a Python and Flask simulation of pharmaceutical custody and built a Solidity prototype. The team kept supporting documents off the blockchain. A custody record could be checked against the evidence without publishing the underlying document.</p>
+<p>Two failure cases mattered as much as the successful handoff.</p>
+<div class="overflow"><table>
+<thead>
+<tr class="header">
+<th>Attempt</th>
+<th>Expected outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Transfer a batch before the required evidence exists</td>
+<td>Reject the transfer.</td>
+</tr>
+<tr class="even">
+<td>Have an unauthorized participant attempt the handoff</td>
+<td>Reject the transfer and record the attempt.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The work included local tests and a Sepolia testnet demonstration. This was a classroom prototype. I’m describing our team’s work here, with the original submissions kept private.</p>
+<h2>The question for Couras</h2>
+<p>If an agent prepares a supplier request, who can authorize the next step? In the <a href="#sample-order">sample order</a>, the software can prepare a question and show the missing terms. A buyer reviews the draft and records a decision. The connection is the distinction between preparing an action and authorizing it. The school contract is a separate implementation.</p>
+</article><article id="model-identification" tabindex="-1" hidden><div class="path"><a href="https://github.com/rchi79/couras-portfolio/blob/main/projects/model-evaluation.md">couras-portfolio &nbsp; / &nbsp; projects/model-evaluation.md</a></div><h1>Does the result travel to another set of examples?</h1>
+<p><a href="#overview">Portfolio</a> · NYU Big Data · December 2026</p>
+<p>My model identification work asks which language model wrote a passage. One experiment compared a baseline against a method that used the order of tokens. I tracked precision and recall separately for each target.</p>
+<p>For the GLM-5.3 target, the token method got 65 of 73 predictions right on the development folds. On a previously used comparison panel it got 13 of 19 right. Both sets had been used in the research process, so the comparison is exploratory.</p>
+<div class="overflow"><table>
+<thead>
+<tr class="header">
+<th>Same method, one target</th>
+<th style="text-align: right;">Correct predictions</th>
+<th style="text-align: right;">Precision</th>
+<th style="text-align: right;">Recall</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Development folds</td>
+<td style="text-align: right;">65 of 73</td>
+<td style="text-align: right;">89.04%</td>
+<td style="text-align: right;">54.17%</td>
+</tr>
+<tr class="even">
+<td>Reused comparison panel</td>
+<td style="text-align: right;">13 of 19</td>
+<td style="text-align: right;">68.42%</td>
+<td style="text-align: right;">43.33%</td>
+</tr>
+</tbody>
+</table></div>
+<p>The smaller sample makes the second estimate especially uncertain. I would reserve a fresh set of prompts before making a general claim.</p>
+<h2>The question for Couras</h2>
+<p>What did the test actually measure? In the <a href="#order-correction">order correction test</a>, six checks showed which messages reached the model. To measure whether it understood them, I would score the final quantity across new scenarios, including ambiguous revisions and multilingual input. I also plan to use this research to compare candidate models and explore local fine-tuning on a Mac mini. That work is separate from the models serving the web preview.</p>
+</article><article id="retrieval" tabindex="-1" hidden><div class="path"><a href="https://github.com/rchi79/couras-portfolio/blob/main/projects/retrieval.md">couras-portfolio &nbsp; / &nbsp; projects/retrieval.md</a></div><h1>Can a search tell when it has no evidence?</h1>
+<p><a href="#overview">Portfolio</a> · Independent experiment · December 2026</p>
+<p>Before relying on an assistant to act on a record, I wanted to see which records a search would return. This offline study used invented business records and 32 development prompts. Twenty-six had supporting evidence. Six did not.</p>
+<div class="overflow"><table>
+<thead>
+<tr class="header">
+<th>Search method</th>
+<th style="text-align: right;">All required records in the first five results</th>
+<th style="text-align: right;">Returned something on unsupported prompts</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Text matching</td>
+<td style="text-align: right;">17 of 26</td>
+<td style="text-align: right;">6 of 6</td>
+</tr>
+<tr class="even">
+<td>Restrict to the allowed scope</td>
+<td style="text-align: right;">18 of 26</td>
+<td style="text-align: right;">6 of 6</td>
+</tr>
+<tr class="odd">
+<td>Also restrict to current records</td>
+<td style="text-align: right;">22 of 26</td>
+<td style="text-align: right;">6 of 6</td>
+</tr>
+<tr class="even">
+<td>Bilingual candidate</td>
+<td style="text-align: right;">26 of 26</td>
+<td style="text-align: right;">6 of 6</td>
+</tr>
+</tbody>
+</table></div>
+<p>The bilingual candidate covered every answerable case in this development set. It still returned results on every unsupported case. The experiment scored record selection only. It did not test the quality of an answer generated from those records.</p>
+<h2>The question for Couras</h2>
+<p>A quote can mention shipping without stating a freight charge. The agent should point out the missing charge and ask the supplier about it before a buyer relies on a margin estimate. I would test that behavior separately from finding the quote.</p>
+<p>This was a standalone study. The <a href="#order-correction">Couras conversation test</a> inspected an actual local application request.</p>
+<p><a href="#search-results">Inspect the aggregate results</a></p>
+</article><article id="evidence" tabindex="-1" hidden><div class="path"><a href="https://github.com/rchi79/couras-portfolio/blob/main/evidence/README.md">couras-portfolio &nbsp; / &nbsp; evidence/README.md</a></div><h1>Data and sample code</h1>
+<p><a href="#overview">Portfolio</a> · <a href="#sample-order">Order breakdown</a> · <a href="#order-correction">Engineering notes</a></p>
+<p>For the current product, start with the <a href="#tests">TradeCo web preview checks</a>. The older purchasing and conversation examples below have a different scope.</p>
+<p>The buyer-price calculation is a standalone illustration. The order history, timing and search tables contain observations from separate local experiments. These files contain selected numeric observations and synthetic test labels. The original product code, prompts, customer communications and course datasets are outside this repository.</p>
+<h2>Recalculate locally</h2>
+<p>Run this command from the repository root with Python 3.9 or later. It uses only the standard library and reads the CSV files alongside the script.</p>
+<pre class="sh"><code>python3 evidence/check.py</code></pre>
+<p>The <a href="#calculation">script</a> sums the archived preview test counts, recalculates the contribution and minimum price for both scenarios and summarizes the archived observations. It makes no network requests. Repeating the application experiment itself would require the private builds.</p>
+<div class="overflow"><table>
+<thead>
+<tr class="header">
+<th>File</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="#test-counts">Preview test counts</a></td>
+<td>Selected backend tests and web unit tests for the December 31 integration build.</td>
+</tr>
+<tr class="even">
+<td><a href="#requests">Order requests</a></td>
+<td>Turn 1 placed the order and turn 2 corrected it. A hit requires both numbers in the history of the same request.</td>
+</tr>
+<tr class="odd">
+<td><a href="#history">Conversation length</a></td>
+<td>The first row for each build where the correction drops out shows the limit of this short synthetic test. The storage column checks whether both messages still existed.</td>
+</tr>
+<tr class="even">
+<td><a href="#desktop">Desktop timings</a></td>
+<td>Two rounds, two conversations per round and eight text turns per conversation in each build. Median and nearest-rank 95th percentile use all 32 observations.</td>
+</tr>
+<tr class="odd">
+<td><a href="#processing">Queue bypass</a></td>
+<td>A separate test measured 90 processing samples per build without normal queue waits.</td>
+</tr>
+<tr class="even">
+<td><a href="#search-results">Search study</a></td>
+<td>Totals from a separate, offline document selection experiment. <a href="#retrieval">Read the study</a>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>In the request and history files, 1 means present and 0 means absent. The desktop test used fixed replies. The stored timings describe one local environment.</p>
+</article><article id="calculation" tabindex="-1" hidden><div class="path"><a href="https://github.com/rchi79/couras-portfolio/blob/main/evidence/check.py">couras-portfolio &nbsp; / &nbsp; evidence/check.py</a></div><h1>Calculation code</h1><p><a href="#evidence">Read the evidence guide</a> · Python 3.9+</p><div class="python"><pre><span></span><span class="sd">"""Summarize archived test counts and recalculate the examples from local CSVs."""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">decimal</span><span class="w"> </span><span class="kn">import</span> <span class="n">Decimal</span><span class="p">,</span> <span class="n">ROUND_CEILING</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">ceil</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">statistics</span><span class="w"> </span><span class="kn">import</span> <span class="n">median</span>
+
+<span class="n">HERE</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">rows</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">build</span><span class="p">):</span>
+    <span class="k">with</span> <span class="p">(</span><span class="n">HERE</span> <span class="o">/</span> <span class="n">filename</span><span class="p">)</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">row</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span> <span class="k">if</span> <span class="n">row</span><span class="p">[</span><span class="s2">"build"</span><span class="p">]</span> <span class="o">==</span> <span class="n">build</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">quote</span><span class="p">(</span><span class="n">price</span><span class="p">,</span> <span class="n">freight</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Return contribution and the lowest whole-cent price covering listed costs."""</span>
+    <span class="n">units</span> <span class="o">=</span> <span class="mi">950</span>
+    <span class="n">cost</span> <span class="o">=</span> <span class="n">Decimal</span><span class="p">(</span><span class="mi">1000</span> <span class="o">+</span> <span class="n">freight</span> <span class="o">+</span> <span class="mi">100</span> <span class="o">+</span> <span class="mi">190</span><span class="p">)</span>
+    <span class="n">contribution</span> <span class="o">=</span> <span class="n">units</span> <span class="o">*</span> <span class="n">Decimal</span><span class="p">(</span><span class="n">price</span><span class="p">)</span> <span class="o">-</span> <span class="n">cost</span>
+    <span class="n">minimum</span> <span class="o">=</span> <span class="p">(</span><span class="n">cost</span> <span class="o">/</span> <span class="n">units</span><span class="p">)</span><span class="o">.</span><span class="n">quantize</span><span class="p">(</span><span class="n">Decimal</span><span class="p">(</span><span class="s2">"0.01"</span><span class="p">),</span> <span class="n">rounding</span><span class="o">=</span><span class="n">ROUND_CEILING</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">contribution</span><span class="p">,</span> <span class="n">minimum</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">measures</span><span class="p">(</span><span class="n">build</span><span class="p">):</span>
+    <span class="n">samples</span> <span class="o">=</span> <span class="n">rows</span><span class="p">(</span><span class="s2">"requests.csv"</span><span class="p">,</span> <span class="n">build</span><span class="p">)</span>
+    <span class="n">hits</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">({</span><span class="s2">"1"</span><span class="p">,</span> <span class="s2">"2"</span><span class="p">}</span> <span class="o">&lt;=</span> <span class="nb">set</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"history_turns"</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">())</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">samples</span><span class="p">)</span>
+    <span class="n">window</span> <span class="o">=</span> <span class="n">rows</span><span class="p">(</span><span class="s2">"history.csv"</span><span class="p">,</span> <span class="n">build</span><span class="p">)</span>
+    <span class="n">first_miss</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span>
+        <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"unrelated_turns"</span><span class="p">])</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">window</span>
+        <span class="k">if</span> <span class="n">row</span><span class="p">[</span><span class="s2">"correction_included"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"0"</span>
+    <span class="p">)</span>
+    <span class="n">desktop</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"visible_ms"</span><span class="p">])</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">(</span><span class="s2">"desktop.csv"</span><span class="p">,</span> <span class="n">build</span><span class="p">))</span>
+    <span class="n">processing</span> <span class="o">=</span> <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"processing_ms"</span><span class="p">])</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">(</span><span class="s2">"processing.csv"</span><span class="p">,</span> <span class="n">build</span><span class="p">)]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">build</span><span class="o">.</span><span class="n">title</span><span class="p">()</span><span class="si">}</span><span class="s2">  |  both messages in </span><span class="si">{</span><span class="n">hits</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">samples</span><span class="p">)</span><span class="si">}</span><span class="s2"> requests"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  First missing correction after </span><span class="si">{</span><span class="n">first_miss</span><span class="si">}</span><span class="s2"> unrelated turns"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Desktop (</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">desktop</span><span class="p">)</span><span class="si">}</span><span class="s2"> turns)    median </span><span class="si">{</span><span class="n">median</span><span class="p">(</span><span class="n">desktop</span><span class="p">)</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> ms"</span>
+          <span class="sa">f</span><span class="s2">"    p95 </span><span class="si">{</span><span class="n">desktop</span><span class="p">[</span><span class="n">ceil</span><span class="p">(</span><span class="mf">0.95</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">desktop</span><span class="p">))</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">]</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> ms"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Queue bypassed (</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">processing</span><span class="p">)</span><span class="si">}</span><span class="s2"> samples)    median </span><span class="si">{</span><span class="n">median</span><span class="p">(</span><span class="n">processing</span><span class="p">)</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> ms"</span><span class="p">)</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="k">with</span> <span class="p">(</span><span class="n">HERE</span> <span class="o">/</span> <span class="s2">"test-results.csv"</span><span class="p">)</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+        <span class="n">results</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">stream</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Archived test counts (private application tests are not run here)"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">layer</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"API"</span><span class="p">,</span> <span class="s2">"Web"</span><span class="p">):</span>
+        <span class="n">selected</span> <span class="o">=</span> <span class="p">[</span><span class="n">row</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">results</span> <span class="k">if</span> <span class="n">row</span><span class="p">[</span><span class="s2">"layer"</span><span class="p">]</span> <span class="o">==</span> <span class="n">layer</span><span class="p">]</span>
+        <span class="k">for</span> <span class="n">kind</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"passed"</span><span class="p">,</span> <span class="s2">"failed"</span><span class="p">,</span> <span class="s2">"skipped"</span><span class="p">):</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">layer</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">kind</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="nb">sum</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="n">kind</span><span class="p">])</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">row</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">selected</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">price</span><span class="p">,</span> <span class="n">freight</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"Initial"</span><span class="p">,</span> <span class="s2">"3.00"</span><span class="p">,</span> <span class="mi">200</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Revised"</span><span class="p">,</span> <span class="s2">"1.20"</span><span class="p">,</span> <span class="mi">400</span><span class="p">)]:</span>
+        <span class="n">amount</span><span class="p">,</span> <span class="n">minimum</span> <span class="o">=</span> <span class="n">quote</span><span class="p">(</span><span class="n">price</span><span class="p">,</span> <span class="n">freight</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">  |  contribution </span><span class="si">{</span><span class="n">amount</span><span class="si">:</span><span class="s2">+,.2f</span><span class="si">}</span><span class="s2"> USD    minimum </span><span class="si">{</span><span class="n">minimum</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> USD"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">version</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"original"</span><span class="p">,</span> <span class="s2">"patch"</span><span class="p">):</span>
+        <span class="n">measures</span><span class="p">(</span><span class="n">version</span><span class="p">)</span>
+</pre></div>
+</article><article id="test-counts" tabindex="-1" hidden><div class="path"><a href="https://github.com/rchi79/couras-portfolio/blob/main/evidence/test-results.csv">couras-portfolio &nbsp; / &nbsp; evidence/test-results.csv</a></div><h1>Preview test counts</h1><p><a href="#evidence">Read the evidence guide</a> · 13 rows</p><div class="overflow"><table class="observations"><thead><tr><th>build</th><th>layer</th><th>test group</th><th>passed</th><th>failed</th><th>skipped</th></tr></thead><tbody><tr><td>1cc9fade</td><td>API</td><td>chief</td><td>13</td><td>0</td><td>0</td></tr><tr><td>1cc9fade</td><td>API</td><td>commerce</td><td>7</td><td>0</td><td>0</td></tr><tr><td>1cc9fade</td><td>API</td><td>demo_phone</td><td>1</td><td>0</td><td>0</td></tr><tr><td>1cc9fade</td><td>API</td><td>intelligence</td><td>9</td><td>0</td><td>0</td></tr><tr><td>1cc9fade</td><td>API</td><td>intelligence_providers</td><td>9</td><td>0</td><td>0</td></tr><tr><td>1cc9fade</td><td>API</td><td>mentor_recall</td><td>58</td><td>0</td><td>0</td></tr><tr><td>1cc9fade</td><td>API</td><td>mentor_work</td><td>5</td><td>0</td><td>0</td></tr><tr><td>1cc9fade</td><td>API</td><td>operations</td><td>7</td><td>0</td><td>0</td></tr><tr><td>1cc9fade</td><td>Web</td><td>building-map</td><td>7</td><td>0</td><td>0</td></tr><tr><td>1cc9fade</td><td>Web</td><td>connection</td><td>13</td><td>0</td><td>0</td></tr><tr><td>1cc9fade</td><td>Web</td><td>current-location</td><td>6</td><td>0</td><td>0</td></tr><tr><td>1cc9fade</td><td>Web</td><td>operations</td><td>2</td><td>0</td><td>0</td></tr><tr><td>1cc9fade</td><td>Web</td><td>site-sections</td><td>3</td><td>0</td><td>0</td></tr></tbody></table></div></article><article id="requests" tabindex="-1" hidden><div class="path"><a href="https://github.com/rchi79/couras-portfolio/blob/main/evidence/requests.csv">couras-portfolio &nbsp; / &nbsp; evidence/requests.csv</a></div><h1>Request checks</h1><p><a href="#evidence">Read the evidence guide</a> · 12 rows</p><div class="overflow"><table class="observations"><thead><tr><th>build</th><th>input mode</th><th>question turn</th><th>history turns</th><th>original included</th><th>correction included</th></tr></thead><tbody><tr><td>original</td><td>text</td><td>7</td><td>6 5 4 3</td><td>0</td><td>0</td></tr><tr><td>original</td><td>text</td><td>8</td><td>7 6 5 4</td><td>0</td><td>0</td></tr><tr><td>original</td><td>voice_transcript</td><td>7</td><td>6 5 4 3</td><td>0</td><td>0</td></tr><tr><td>original</td><td>voice_transcript</td><td>8</td><td>7 6 5 4</td><td>0</td><td>0</td></tr><tr><td>original</td><td>alternating</td><td>7</td><td>6 5 4 3</td><td>0</td><td>0</td></tr><tr><td>original</td><td>alternating</td><td>8</td><td>7 6 5 4</td><td>0</td><td>0</td></tr><tr><td>patch</td><td>text</td><td>7</td><td>1 2 3 4 5 6</td><td>1</td><td>1</td></tr><tr><td>patch</td><td>text</td><td>8</td><td>1 2 3 4 5 6 7</td><td>1</td><td>1</td></tr><tr><td>patch</td><td>voice_transcript</td><td>7</td><td>1 2 3 4 5 6</td><td>1</td><td>1</td></tr><tr><td>patch</td><td>voice_transcript</td><td>8</td><td>1 2 3 4 5 6 7</td><td>1</td><td>1</td></tr><tr><td>patch</td><td>alternating</td><td>7</td><td>1 2 3 4 5 6</td><td>1</td><td>1</td></tr><tr><td>patch</td><td>alternating</td><td>8</td><td>1 2 3 4 5 6 7</td><td>1</td><td>1</td></tr></tbody></table></div></article><article id="history" tabindex="-1" hidden><div class="path"><a href="https://github.com/rchi79/couras-portfolio/blob/main/evidence/history.csv">couras-portfolio &nbsp; / &nbsp; evidence/history.csv</a></div><h1>History window</h1><p><a href="#evidence">Read the evidence guide</a> · 42 rows</p><div class="overflow"><table class="observations"><thead><tr><th>build</th><th>unrelated turns</th><th>history size</th><th>original included</th><th>correction included</th><th>both in storage</th></tr></thead><tbody><tr><td>original</td><td>0</td><td>2</td><td>1</td><td>1</td><td>1</td></tr><tr><td>original</td><td>1</td><td>3</td><td>1</td><td>1</td><td>1</td></tr><tr><td>original</td><td>2</td><td>4</td><td>1</td><td>1</td><td>1</td></tr><tr><td>original</td><td>3</td><td>4</td><td>0</td><td>1</td><td>1</td></tr><tr><td>original</td><td>4</td><td>4</td><td>0</td><td>0</td><td>1</td></tr><tr><td>original</td><td>5</td><td>4</td><td>0</td><td>0</td><td>1</td></tr><tr><td>original</td><td>6</td><td>4</td><td>0</td><td>0</td><td>1</td></tr><tr><td>original</td><td>7</td><td>4</td><td>0</td><td>0</td><td>1</td></tr><tr><td>original</td><td>8</td><td>4</td><td>0</td><td>0</td><td>1</td></tr><tr><td>original</td><td>9</td><td>4</td><td>0</td><td>0</td><td>1</td></tr><tr><td>original</td><td>10</td><td>4</td><td>0</td><td>0</td><td>1</td></tr><tr><td>original</td><td>11</td><td>4</td><td>0</td><td>0</td><td>1</td></tr><tr><td>original</td><td>12</td><td>4</td><td>0</td><td>0</td><td>1</td></tr><tr><td>original</td><td>13</td><td>4</td><td>0</td><td>0</td><td>1</td></tr><tr><td>original</td><td>14</td><td>4</td><td>0</td><td>0</td><td>1</td></tr><tr><td>original</td><td>15</td><td>4</td><td>0</td><td>0</td><td>1</td></tr><tr><td>original</td><td>16</td><td>4</td><td>0</td><td>0</td><td>1</td></tr><tr><td>original</td><td>17</td><td>4</td><td>0</td><td>0</td><td>1</td></tr><tr><td>original</td><td>18</td><td>4</td><td>0</td><td>0</td><td>1</td></tr><tr><td>original</td><td>19</td><td>4</td><td>0</td><td>0</td><td>1</td></tr><tr><td>original</td><td>20</td><td>4</td><td>0</td><td>0</td><td>1</td></tr><tr><td>patch</td><td>0</td><td>2</td><td>1</td><td>1</td><td>1</td></tr><tr><td>patch</td><td>1</td><td>3</td><td>1</td><td>1</td><td>1</td></tr><tr><td>patch</td><td>2</td><td>4</td><td>1</td><td>1</td><td>1</td></tr><tr><td>patch</td><td>3</td><td>5</td><td>1</td><td>1</td><td>1</td></tr><tr><td>patch</td><td>4</td><td>6</td><td>1</td><td>1</td><td>1</td></tr><tr><td>patch</td><td>5</td><td>7</td><td>1</td><td>1</td><td>1</td></tr><tr><td>patch</td><td>6</td><td>8</td><td>1</td><td>1</td><td>1</td></tr><tr><td>patch</td><td>7</td><td>9</td><td>1</td><td>1</td><td>1</td></tr><tr><td>patch</td><td>8</td><td>10</td><td>1</td><td>1</td><td>1</td></tr><tr><td>patch</td><td>9</td><td>11</td><td>1</td><td>1</td><td>1</td></tr><tr><td>patch</td><td>10</td><td>12</td><td>1</td><td>1</td><td>1</td></tr><tr><td>patch</td><td>11</td><td>13</td><td>1</td><td>1</td><td>1</td></tr><tr><td>patch</td><td>12</td><td>14</td><td>1</td><td>1</td><td>1</td></tr><tr><td>patch</td><td>13</td><td>15</td><td>1</td><td>1</td><td>1</td></tr><tr><td>patch</td><td>14</td><td>16</td><td>1</td><td>1</td><td>1</td></tr><tr><td>patch</td><td>15</td><td>16</td><td>0</td><td>1</td><td>1</td></tr><tr><td>patch</td><td>16</td><td>16</td><td>0</td><td>0</td><td>1</td></tr><tr><td>patch</td><td>17</td><td>16</td><td>0</td><td>0</td><td>1</td></tr><tr><td>patch</td><td>18</td><td>16</td><td>0</td><td>0</td><td>1</td></tr><tr><td>patch</td><td>19</td><td>16</td><td>0</td><td>0</td><td>1</td></tr><tr><td>patch</td><td>20</td><td>16</td><td>0</td><td>0</td><td>1</td></tr></tbody></table></div></article><article id="desktop" tabindex="-1" hidden><div class="path"><a href="https://github.com/rchi79/couras-portfolio/blob/main/evidence/desktop.csv">couras-portfolio &nbsp; / &nbsp; evidence/desktop.csv</a></div><h1>Desktop timings</h1><p><a href="#evidence">Read the evidence guide</a> · 64 rows</p><div class="overflow"><table class="observations"><thead><tr><th>build</th><th>round</th><th>thread</th><th>turn</th><th>visible ms</th></tr></thead><tbody><tr><td>original</td><td>1</td><td>1</td><td>1</td><td>2175.89999999851</td></tr><tr><td>original</td><td>1</td><td>1</td><td>2</td><td>1534.1000000014901</td></tr><tr><td>original</td><td>1</td><td>1</td><td>3</td><td>1482.5999999940395</td></tr><tr><td>original</td><td>1</td><td>1</td><td>4</td><td>1540.2000000029802</td></tr><tr><td>original</td><td>1</td><td>1</td><td>5</td><td>1497</td></tr><tr><td>original</td><td>1</td><td>1</td><td>6</td><td>1639.5999999940395</td></tr><tr><td>original</td><td>1</td><td>1</td><td>7</td><td>2439.8000000044703</td></tr><tr><td>original</td><td>1</td><td>1</td><td>8</td><td>2114.10000000149</td></tr><tr><td>original</td><td>1</td><td>2</td><td>1</td><td>2241.89999999851</td></tr><tr><td>original</td><td>1</td><td>2</td><td>2</td><td>1838.8999999985099</td></tr><tr><td>original</td><td>1</td><td>2</td><td>3</td><td>1916.5</td></tr><tr><td>original</td><td>1</td><td>2</td><td>4</td><td>1853.2999999970198</td></tr><tr><td>original</td><td>1</td><td>2</td><td>5</td><td>1990.6999999955297</td></tr><tr><td>original</td><td>1</td><td>2</td><td>6</td><td>1926.8999999985099</td></tr><tr><td>original</td><td>1</td><td>2</td><td>7</td><td>1910</td></tr><tr><td>original</td><td>1</td><td>2</td><td>8</td><td>1768.8999999985099</td></tr><tr><td>original</td><td>2</td><td>1</td><td>1</td><td>2308.2999999970198</td></tr><tr><td>original</td><td>2</td><td>1</td><td>2</td><td>1470.5</td></tr><tr><td>original</td><td>2</td><td>1</td><td>3</td><td>1453.8999999985099</td></tr><tr><td>original</td><td>2</td><td>1</td><td>4</td><td>1526.6000000014901</td></tr><tr><td>original</td><td>2</td><td>1</td><td>5</td><td>1519.8999999985099</td></tr><tr><td>original</td><td>2</td><td>1</td><td>6</td><td>1559</td></tr><tr><td>original</td><td>2</td><td>1</td><td>7</td><td>1520.3000000044703</td></tr><tr><td>original</td><td>2</td><td>1</td><td>8</td><td>1536.3000000044703</td></tr><tr><td>original</td><td>2</td><td>2</td><td>1</td><td>620.8999999985099</td></tr><tr><td>original</td><td>2</td><td>2</td><td>2</td><td>1529.7000000029802</td></tr><tr><td>original</td><td>2</td><td>2</td><td>3</td><td>1088.6000000014901</td></tr><tr><td>original</td><td>2</td><td>2</td><td>4</td><td>1494.5</td></tr><tr><td>original</td><td>2</td><td>2</td><td>5</td><td>2257.89999999851</td></tr><tr><td>original</td><td>2</td><td>2</td><td>6</td><td>1392.7999999970198</td></tr><tr><td>original</td><td>2</td><td>2</td><td>7</td><td>1531.8999999985099</td></tr><tr><td>original</td><td>2</td><td>2</td><td>8</td><td>1507</td></tr><tr><td>patch</td><td>1</td><td>1</td><td>1</td><td>1370.1000000014901</td></tr><tr><td>patch</td><td>1</td><td>1</td><td>2</td><td>648.7000000029802</td></tr><tr><td>patch</td><td>1</td><td>1</td><td>3</td><td>292.8999999985099</td></tr><tr><td>patch</td><td>1</td><td>1</td><td>4</td><td>519.5</td></tr><tr><td>patch</td><td>1</td><td>1</td><td>5</td><td>236.70000000298023</td></tr><tr><td>patch</td><td>1</td><td>1</td><td>6</td><td>377.8999999985099</td></tr><tr><td>patch</td><td>1</td><td>1</td><td>7</td><td>423.90000000596046</td></tr><tr><td>patch</td><td>1</td><td>1</td><td>8</td><td>220.89999999850988</td></tr><tr><td>patch</td><td>1</td><td>2</td><td>1</td><td>524</td></tr><tr><td>patch</td><td>1</td><td>2</td><td>2</td><td>324.8999999985099</td></tr><tr><td>patch</td><td>1</td><td>2</td><td>3</td><td>305.80000000447035</td></tr><tr><td>patch</td><td>1</td><td>2</td><td>4</td><td>290.80000000447035</td></tr><tr><td>patch</td><td>1</td><td>2</td><td>5</td><td>107</td></tr><tr><td>patch</td><td>1</td><td>2</td><td>6</td><td>102.39999999850988</td></tr><tr><td>patch</td><td>1</td><td>2</td><td>7</td><td>359.19999999552965</td></tr><tr><td>patch</td><td>1</td><td>2</td><td>8</td><td>320.6000000014901</td></tr><tr><td>patch</td><td>2</td><td>1</td><td>1</td><td>1133.1000000014901</td></tr><tr><td>patch</td><td>2</td><td>1</td><td>2</td><td>335.69999999552965</td></tr><tr><td>patch</td><td>2</td><td>1</td><td>3</td><td>298.69999999552965</td></tr><tr><td>patch</td><td>2</td><td>1</td><td>4</td><td>130.80000000447035</td></tr><tr><td>patch</td><td>2</td><td>1</td><td>5</td><td>582.7999999970198</td></tr><tr><td>patch</td><td>2</td><td>1</td><td>6</td><td>325</td></tr><tr><td>patch</td><td>2</td><td>1</td><td>7</td><td>190.79999999701977</td></tr><tr><td>patch</td><td>2</td><td>1</td><td>8</td><td>115.89999999850988</td></tr><tr><td>patch</td><td>2</td><td>2</td><td>1</td><td>577.6000000014901</td></tr><tr><td>patch</td><td>2</td><td>2</td><td>2</td><td>185.69999999552965</td></tr><tr><td>patch</td><td>2</td><td>2</td><td>3</td><td>290.8999999985099</td></tr><tr><td>patch</td><td>2</td><td>2</td><td>4</td><td>186.79999999701977</td></tr><tr><td>patch</td><td>2</td><td>2</td><td>5</td><td>209.39999999850988</td></tr><tr><td>patch</td><td>2</td><td>2</td><td>6</td><td>404.3999999985099</td></tr><tr><td>patch</td><td>2</td><td>2</td><td>7</td><td>437.3999999985099</td></tr><tr><td>patch</td><td>2</td><td>2</td><td>8</td><td>662.3999999985099</td></tr></tbody></table></div></article><article id="processing" tabindex="-1" hidden><div class="path"><a href="https://github.com/rchi79/couras-portfolio/blob/main/evidence/processing.csv">couras-portfolio &nbsp; / &nbsp; evidence/processing.csv</a></div><h1>Queue bypass</h1><p><a href="#evidence">Read the evidence guide</a> · 180 rows</p><div class="overflow"><table class="observations"><thead><tr><th>build</th><th>sample</th><th>processing ms</th></tr></thead><tbody><tr><td>original</td><td>1</td><td>52.944591</td></tr><tr><td>original</td><td>2</td><td>95.152901</td></tr><tr><td>original</td><td>3</td><td>58.27942</td></tr><tr><td>original</td><td>4</td><td>51.687567</td></tr><tr><td>original</td><td>5</td><td>55.221498</td></tr><tr><td>original</td><td>6</td><td>86.579449</td></tr><tr><td>original</td><td>7</td><td>85.771157</td></tr><tr><td>original</td><td>8</td><td>63.889283</td></tr><tr><td>original</td><td>9</td><td>77.349343</td></tr><tr><td>original</td><td>10</td><td>57.422089</td></tr><tr><td>original</td><td>11</td><td>71.163419</td></tr><tr><td>original</td><td>12</td><td>116.793064</td></tr><tr><td>original</td><td>13</td><td>61.87878</td></tr><tr><td>original</td><td>14</td><td>76.110409</td></tr><tr><td>original</td><td>15</td><td>59.179806</td></tr><tr><td>original</td><td>16</td><td>53.030922</td></tr><tr><td>original</td><td>17</td><td>67.59499</td></tr><tr><td>original</td><td>18</td><td>93.062312</td></tr><tr><td>original</td><td>19</td><td>73.504696</td></tr><tr><td>original</td><td>20</td><td>218.355569</td></tr><tr><td>original</td><td>21</td><td>132.724889</td></tr><tr><td>original</td><td>22</td><td>141.930607</td></tr><tr><td>original</td><td>23</td><td>121.797367</td></tr><tr><td>original</td><td>24</td><td>55.61659</td></tr><tr><td>original</td><td>25</td><td>52.496384</td></tr><tr><td>original</td><td>26</td><td>48.093629</td></tr><tr><td>original</td><td>27</td><td>55.7854</td></tr><tr><td>original</td><td>28</td><td>55.638348</td></tr><tr><td>original</td><td>29</td><td>49.23539</td></tr><tr><td>original</td><td>30</td><td>48.675844</td></tr><tr><td>original</td><td>31</td><td>49.470361</td></tr><tr><td>original</td><td>32</td><td>71.429792</td></tr><tr><td>original</td><td>33</td><td>77.309237</td></tr><tr><td>original</td><td>34</td><td>94.486879</td></tr><tr><td>original</td><td>35</td><td>102.397011</td></tr><tr><td>original</td><td>36</td><td>80.133165</td></tr><tr><td>original</td><td>37</td><td>76.256415</td></tr><tr><td>original</td><td>38</td><td>48.947267</td></tr><tr><td>original</td><td>39</td><td>57.167885</td></tr><tr><td>original</td><td>40</td><td>45.377751</td></tr><tr><td>original</td><td>41</td><td>47.476577</td></tr><tr><td>original</td><td>42</td><td>78.177876</td></tr><tr><td>original</td><td>43</td><td>65.258308</td></tr><tr><td>original</td><td>44</td><td>67.168495</td></tr><tr><td>original</td><td>45</td><td>49.090006</td></tr><tr><td>original</td><td>46</td><td>209.352015</td></tr><tr><td>original</td><td>47</td><td>45.284134</td></tr><tr><td>original</td><td>48</td><td>36.988966</td></tr><tr><td>original</td><td>49</td><td>43.085516</td></tr><tr><td>original</td><td>50</td><td>33.572157</td></tr><tr><td>original</td><td>51</td><td>41.674723</td></tr><tr><td>original</td><td>52</td><td>52.925052</td></tr><tr><td>original</td><td>53</td><td>59.887335</td></tr><tr><td>original</td><td>54</td><td>47.623099</td></tr><tr><td>original</td><td>55</td><td>45.145394</td></tr><tr><td>original</td><td>56</td><td>41.095418</td></tr><tr><td>original</td><td>57</td><td>43.734076</td></tr><tr><td>original</td><td>58</td><td>40.964629</td></tr><tr><td>original</td><td>59</td><td>51.915656</td></tr><tr><td>original</td><td>60</td><td>48.826663</td></tr><tr><td>original</td><td>61</td><td>41.015017</td></tr><tr><td>original</td><td>62</td><td>40.71048</td></tr><tr><td>original</td><td>63</td><td>44.659579</td></tr><tr><td>original</td><td>64</td><td>33.736186</td></tr><tr><td>original</td><td>65</td><td>32.751195</td></tr><tr><td>original</td><td>66</td><td>49.899324</td></tr><tr><td>original</td><td>67</td><td>40.848295</td></tr><tr><td>original</td><td>68</td><td>42.092029</td></tr><tr><td>original</td><td>69</td><td>31.845872</td></tr><tr><td>original</td><td>70</td><td>55.308714</td></tr><tr><td>original</td><td>71</td><td>51.336911</td></tr><tr><td>original</td><td>72</td><td>38.584865</td></tr><tr><td>original</td><td>73</td><td>38.034486</td></tr><tr><td>original</td><td>74</td><td>33.764987</td></tr><tr><td>original</td><td>75</td><td>41.610192</td></tr><tr><td>original</td><td>76</td><td>35.113125</td></tr><tr><td>original</td><td>77</td><td>50.956757</td></tr><tr><td>original</td><td>78</td><td>51.310352</td></tr><tr><td>original</td><td>79</td><td>50.13758</td></tr><tr><td>original</td><td>80</td><td>61.889571</td></tr><tr><td>original</td><td>81</td><td>57.149197</td></tr><tr><td>original</td><td>82</td><td>60.358548</td></tr><tr><td>original</td><td>83</td><td>64.015575</td></tr><tr><td>original</td><td>84</td><td>113.135345</td></tr><tr><td>original</td><td>85</td><td>174.363914</td></tr><tr><td>original</td><td>86</td><td>96.299369</td></tr><tr><td>original</td><td>87</td><td>66.148133</td></tr><tr><td>original</td><td>88</td><td>104.455411</td></tr><tr><td>original</td><td>89</td><td>57.334982</td></tr><tr><td>original</td><td>90</td><td>63.77994</td></tr><tr><td>patch</td><td>1</td><td>76.349021</td></tr><tr><td>patch</td><td>2</td><td>63.459995</td></tr><tr><td>patch</td><td>3</td><td>79.557099</td></tr><tr><td>patch</td><td>4</td><td>56.721095</td></tr><tr><td>patch</td><td>5</td><td>77.614425</td></tr><tr><td>patch</td><td>6</td><td>69.13348</td></tr><tr><td>patch</td><td>7</td><td>55.237727</td></tr><tr><td>patch</td><td>8</td><td>50.538987</td></tr><tr><td>patch</td><td>9</td><td>73.294082</td></tr><tr><td>patch</td><td>10</td><td>63.88858</td></tr><tr><td>patch</td><td>11</td><td>61.22783</td></tr><tr><td>patch</td><td>12</td><td>79.072029</td></tr><tr><td>patch</td><td>13</td><td>55.506979</td></tr><tr><td>patch</td><td>14</td><td>51.098062</td></tr><tr><td>patch</td><td>15</td><td>78.970716</td></tr><tr><td>patch</td><td>16</td><td>58.877581</td></tr><tr><td>patch</td><td>17</td><td>74.428964</td></tr><tr><td>patch</td><td>18</td><td>60.629686</td></tr><tr><td>patch</td><td>19</td><td>40.17617</td></tr><tr><td>patch</td><td>20</td><td>52.687721</td></tr><tr><td>patch</td><td>21</td><td>55.869193</td></tr><tr><td>patch</td><td>22</td><td>81.372784</td></tr><tr><td>patch</td><td>23</td><td>92.642787</td></tr><tr><td>patch</td><td>24</td><td>95.121966</td></tr><tr><td>patch</td><td>25</td><td>64.847674</td></tr><tr><td>patch</td><td>26</td><td>262.163125</td></tr><tr><td>patch</td><td>27</td><td>110.206677</td></tr><tr><td>patch</td><td>28</td><td>89.686496</td></tr><tr><td>patch</td><td>29</td><td>87.246166</td></tr><tr><td>patch</td><td>30</td><td>61.660754</td></tr><tr><td>patch</td><td>31</td><td>64.872773</td></tr><tr><td>patch</td><td>32</td><td>96.670888</td></tr><tr><td>patch</td><td>33</td><td>85.260398</td></tr><tr><td>patch</td><td>34</td><td>80.981283</td></tr><tr><td>patch</td><td>35</td><td>128.846204</td></tr><tr><td>patch</td><td>36</td><td>78.725421</td></tr><tr><td>patch</td><td>37</td><td>84.118525</td></tr><tr><td>patch</td><td>38</td><td>73.911881</td></tr><tr><td>patch</td><td>39</td><td>75.407653</td></tr><tr><td>patch</td><td>40</td><td>55.842687</td></tr><tr><td>patch</td><td>41</td><td>44.293792</td></tr><tr><td>patch</td><td>42</td><td>38.824433</td></tr><tr><td>patch</td><td>43</td><td>35.987585</td></tr><tr><td>patch</td><td>44</td><td>103.735986</td></tr><tr><td>patch</td><td>45</td><td>72.243031</td></tr><tr><td>patch</td><td>46</td><td>71.817545</td></tr><tr><td>patch</td><td>47</td><td>73.620354</td></tr><tr><td>patch</td><td>48</td><td>86.116005</td></tr><tr><td>patch</td><td>49</td><td>53.72975</td></tr><tr><td>patch</td><td>50</td><td>51.058697</td></tr><tr><td>patch</td><td>51</td><td>83.308247</td></tr><tr><td>patch</td><td>52</td><td>80.21589</td></tr><tr><td>patch</td><td>53</td><td>105.024771</td></tr><tr><td>patch</td><td>54</td><td>49.121629</td></tr><tr><td>patch</td><td>55</td><td>72.462433</td></tr><tr><td>patch</td><td>56</td><td>139.079393</td></tr><tr><td>patch</td><td>57</td><td>130.248201</td></tr><tr><td>patch</td><td>58</td><td>87.499926</td></tr><tr><td>patch</td><td>59</td><td>73.442735</td></tr><tr><td>patch</td><td>60</td><td>71.221695</td></tr><tr><td>patch</td><td>61</td><td>57.772487</td></tr><tr><td>patch</td><td>62</td><td>85.845059</td></tr><tr><td>patch</td><td>63</td><td>94.364659</td></tr><tr><td>patch</td><td>64</td><td>61.942909</td></tr><tr><td>patch</td><td>65</td><td>55.736284</td></tr><tr><td>patch</td><td>66</td><td>70.177301</td></tr><tr><td>patch</td><td>67</td><td>87.339502</td></tr><tr><td>patch</td><td>68</td><td>91.729341</td></tr><tr><td>patch</td><td>69</td><td>80.17634</td></tr><tr><td>patch</td><td>70</td><td>98.259157</td></tr><tr><td>patch</td><td>71</td><td>99.590953</td></tr><tr><td>patch</td><td>72</td><td>100.814725</td></tr><tr><td>patch</td><td>73</td><td>84.4181</td></tr><tr><td>patch</td><td>74</td><td>73.296458</td></tr><tr><td>patch</td><td>75</td><td>60.69755</td></tr><tr><td>patch</td><td>76</td><td>50.053648</td></tr><tr><td>patch</td><td>77</td><td>57.303937</td></tr><tr><td>patch</td><td>78</td><td>90.024931</td></tr><tr><td>patch</td><td>79</td><td>51.392684</td></tr><tr><td>patch</td><td>80</td><td>63.540799</td></tr><tr><td>patch</td><td>81</td><td>70.851734</td></tr><tr><td>patch</td><td>82</td><td>87.872796</td></tr><tr><td>patch</td><td>83</td><td>50.4205</td></tr><tr><td>patch</td><td>84</td><td>65.536697</td></tr><tr><td>patch</td><td>85</td><td>83.308482</td></tr><tr><td>patch</td><td>86</td><td>55.044123</td></tr><tr><td>patch</td><td>87</td><td>86.605984</td></tr><tr><td>patch</td><td>88</td><td>45.618014</td></tr><tr><td>patch</td><td>89</td><td>40.827276</td></tr><tr><td>patch</td><td>90</td><td>62.828202</td></tr></tbody></table></div></article><article id="search-results" tabindex="-1" hidden><div class="path"><a href="https://github.com/rchi79/couras-portfolio/blob/main/evidence/retrieval.csv">couras-portfolio &nbsp; / &nbsp; evidence/retrieval.csv</a></div><h1>Search results</h1><p><a href="#evidence">Read the evidence guide</a> · 4 rows</p><div class="overflow"><table class="observations"><thead><tr><th>method</th><th>answerable</th><th>complete in first five</th><th>unsupported</th><th>nonempty when unsupported</th></tr></thead><tbody><tr><td>text</td><td>26</td><td>17</td><td>6</td><td>6</td></tr><tr><td>scope</td><td>26</td><td>18</td><td>6</td><td>6</td></tr><tr><td>scope_current</td><td>26</td><td>22</td><td>6</td><td>6</td></tr><tr><td>candidate</td><td>26</td><td>26</td><td>6</td><td>6</td></tr></tbody></table></div></article><footer><span>December 2026 · Roland Chi</span><a href="#overview">Overview ↑</a></footer></section></main>
+<script>
+const selector=document.getElementById('mobile');
+const views=Array.from(document.querySelectorAll('article'));
+function show(){
+ const chosen=views.find(v=>'#'+v.id===location.hash)||views[0];
+ for(const v of views)v.hidden=v!==chosen;
+ document.querySelectorAll('nav a').forEach(link=>{
+   if(link.hash==='#'+chosen.id)link.setAttribute('aria-current','page');
+   else link.removeAttribute('aria-current');
+ });
+ const activeLink=document.querySelector('nav a[aria-current]');
+ if(activeLink&&innerWidth>820)activeLink.scrollIntoView({block:'nearest'});
+ selector.value='#'+chosen.id;
+ document.title=chosen.querySelector('h1').textContent+' · Portfolio';
+ chosen.focus({preventScroll:true});
+ window.scrollTo(0,0);
+}
+selector.onchange=()=>{location.hash=selector.value};
+window.addEventListener('hashchange',show);
+window.addEventListener('load',show);
+</script></body></html>
